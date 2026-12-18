@@ -11,6 +11,8 @@ One download engine, four ways to use it:
 | **Phone / tablet** | Any device on your Wi-Fi | Open `http://<PC-IP>:8080` - download and fetch finished files |
 | **Chrome extension** | Chrome / Edge | Send the current page to the downloader with one click (`extension/`) |
 
+![Video Downloader](docs/screenshot.png) |
+
 ## Features
 
 - **Quality up to 4K** - Best, 2160p, 1440p, 1080p, 720p, 480p, 360p or MP3 audio only, in MP4 or MKV
