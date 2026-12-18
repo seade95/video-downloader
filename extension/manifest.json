@@ -1,10 +1,11 @@
 {
   "manifest_version": 3,
   "name": "Video Downloader",
-  "version": "1.1",
-  "description": "Download media directly, or send the current page to the local Video Downloader app.",
-  "permissions": ["activeTab", "downloads"],
-  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
+  "version": "1.2",
+  "description": "Detect and download video/audio from any page - standalone, no extra app needed.",
+  "permissions": ["activeTab", "downloads", "webRequest"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
   "action": {
     "default_popup": "popup.html",
     "default_title": "Video Downloader"

@@ -9,7 +9,7 @@ One download engine, four ways to use it:
 | **Desktop app** | Windows | Green-themed C# WinForms GUI (`src/`) |
 | **Web UI** | Any device with a browser | Page served on port 8080 by the app or the Node server (`web/`) |
 | **Phone / tablet** | Any device on your Wi-Fi | Open `http://<PC-IP>:8080` - download and fetch finished files |
-| **Chrome extension** | Chrome / Edge | Send the current page to the downloader with one click (`extension/`) |
+| **Chrome extension** | Chrome / Edge | Standalone downloader: detects media on any page and downloads it (`extension/`) |
 
 ![Video Downloader](docs/screenshot.png) |
 
@@ -58,7 +58,9 @@ Environment variables: `PORT`, `DOWNLOAD_DIR`, `YTDLP` (path to the yt-dlp binar
 2. Enable **Developer mode**
 3. **Load unpacked** -> select the `extension/` folder
 
-The popup grabs the current tab's URL and sends it to the running downloader with the quality you pick.
+The extension works standalone - no app required: it watches media requests on every page (webRequest), lists detected files in the popup, downloads direct media (mp4, mp3, m4a...) via the browser, and merges HLS (m3u8) playlists - picking the highest-bandwidth variant - into a single file. Encrypted streams and YouTube-style pages still need the desktop app, which the extension uses as an optional fallback when it is running.
+
+Pure logic lives in `extension/engine.js` and is unit-tested: `node extension/engine.test.js`
 
 ## Notes
 
