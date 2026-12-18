@@ -1166,6 +1166,7 @@ namespace VideoDownloader
 
         void Route(Stream s, string method, string path, string body)
         {
+            if (method == "OPTIONS") { Respond(s, "204 No Content", "text/plain", new byte[0]); return; }
             if (path == "/" || path == "/index.html")
             {
                 Respond(s, "200 OK", "text/html; charset=utf-8", Encoding.UTF8.GetBytes(GetHtml()));
@@ -1192,7 +1193,9 @@ namespace VideoDownloader
         static void Respond(Stream s, string status, string type, byte[] body)
         {
             var head = Encoding.ASCII.GetBytes("HTTP/1.1 " + status + "\r\nContent-Type: " + type +
-                "\r\nContent-Length: " + body.Length + "\r\nConnection: close\r\n\r\n");
+                "\r\nContent-Length: " + body.Length +
+                "\r\nAccess-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS" +
+                "\r\nAccess-Control-Allow-Headers: Content-Type\r\nConnection: close\r\n\r\n");
             s.Write(head, 0, head.Length);
             s.Write(body, 0, body.Length);
         }

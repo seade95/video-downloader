@@ -5,6 +5,20 @@ chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {
 
 var MEDIA_RX = /\.(mp4|webm|mkv|m4a|mp3|ogg|wav|flac|mov|avi)(\?|#|$)/i;
 var HLS_RX = /\.m3u8(\?|#|$)/i;
+var API_BASES = ['http://127.0.0.1:8080', 'http://localhost:8080'];
+var workingBase = null;
+
+// Show the app connection state when the popup opens
+function probe(i) {
+  i = i || 0;
+  var conn = document.getElementById('conn');
+  if (i >= API_BASES.length) { conn.textContent = 'App: not running'; conn.style.color = '#c0392b'; return; }
+  fetch(API_BASES[i] + '/api/status')
+    .then(function (r) { return r.json(); })
+    .then(function () { workingBase = API_BASES[i]; conn.textContent = 'App: connected'; conn.style.color = '#2e9e5b'; })
+    .catch(function () { probe(i + 1); });
+}
+probe();
 
 function saveBlob(blob, name) {
   var a = document.createElement('a');
@@ -49,16 +63,22 @@ function mergeHls(url, st) {
   });
 }
 
-function sendToApp(url, st) {
-  st.textContent = 'Sending to app...';
-  fetch('http://127.0.0.1:8080/api/download', {
+function sendToApp(url, st, i) {
+  i = i || 0;
+  if (workingBase) { i = API_BASES.indexOf(workingBase); }
+  if (i < 0 || i >= API_BASES.length) { st.textContent = 'App not running - start Video Downloader'; return; }
+  st.textContent = 'Sending to app (' + API_BASES[i] + ')...';
+  fetch(API_BASES[i] + '/api/download', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ url: url, quality: document.getElementById('quality').value, format: 'MP4' })
   })
     .then(function (r) { return r.json(); })
-    .then(function (j) { st.textContent = j.error ? ('Error: ' + j.error) : 'Sent! Check the app.'; })
-    .catch(function () { st.textContent = 'App not running - start Video Downloader'; });
+    .then(function (j) {
+      workingBase = API_BASES[i];
+      st.textContent = j.error ? ('App error: ' + j.error) : 'Sent! Check the app.';
+    })
+    .catch(function () { workingBase = null; sendToApp(url, st, i + 1); });
 }
 
 document.getElementById('go').onclick = function () {

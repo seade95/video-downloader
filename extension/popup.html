@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <style>
 body{width:290px;font:13px "Segoe UI",sans-serif;background:#e3f2e5;color:#10241a;margin:0;padding:12px}
-h3{margin:0 0 8px;font-size:15px;color:#14532d}
+h3{margin:0 0 4px;font-size:15px;color:#14532d}
+#conn{font-size:11px;color:#5d7a66;margin-bottom:8px}
 textarea{width:100%;box-sizing:border-box;height:56px;border:1px solid #cbe3cf;border-radius:8px;padding:6px;font:12px "Segoe UI";resize:vertical}
 select{width:100%;margin-top:6px;padding:6px;border-radius:8px;border:1px solid #cbe3cf;font:12px "Segoe UI"}
 button{margin-top:8px;width:100%;background:#2e9e5b;color:#fff;border:0;border-radius:8px;padding:9px;font-weight:700;cursor:pointer}
@@ -15,6 +16,7 @@ button:hover{background:#3dba6c}
 </head>
 <body>
 <h3>Video Downloader</h3>
+<div id="conn">App: checking...</div>
 <textarea id="url" placeholder="https://..."></textarea>
 <select id="quality">
   <option value="best">Best available</option>
@@ -28,7 +30,7 @@ button:hover{background:#3dba6c}
 </select>
 <button id="go">Download</button>
 <div id="st"></div>
-<div id="hint">Direct media links (mp4, mp3, m3u8...) download right here in the browser. Other pages are sent to the app - the quality above applies there.</div>
+<div id="hint">Direct media links (mp4, mp3, m3u8...) download in the browser. Other pages go to the app - the quality above applies there.</div>
 <script src="popup.js"></script>
 </body>
 </html>
