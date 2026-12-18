@@ -1303,7 +1303,12 @@ namespace VideoDownloader
                     p.BeginOutputReadLine();
                     p.BeginErrorReadLine();
                     p.WaitForExit();
-                    if (p.ExitCode == 0) { job.Status = "done"; job.Pct = 100; job.Message = ""; }
+                    if (p.ExitCode == 0)
+                    {
+                        job.Status = "done";
+                        job.Pct = 100;
+                        if (job.Message.Length == 0) job.Message = "Saved";
+                    }
                     else job.Status = "error";
                 }
             }
@@ -1318,6 +1323,10 @@ namespace VideoDownloader
         {
             var m = Regex.Match(line, @"\[download\]\s+(\d+(?:\.\d+)?)%");
             if (m.Success) job.Pct = double.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
+            var dest = Regex.Match(line, @"^\[download\] Destination: (.+)$");
+            if (dest.Success) job.Message = "Saving: " + Path.GetFileName(dest.Groups[1].Value.Trim());
+            var already = Regex.Match(line, @"^(.+?) has already been downloaded");
+            if (already.Success) job.Message = "Already downloaded: " + Path.GetFileName(already.Groups[1].Value.Trim());
             var err = Regex.Match(line, @"^ERROR:\s*(.+)$");
             if (err.Success) job.Message = err.Groups[1].Value;
         }
@@ -1325,7 +1334,7 @@ namespace VideoDownloader
         string StatusJson()
         {
             var sb = new StringBuilder();
-            sb.Append("{\"port\":").Append(Port).Append(",\"lan\":\"").Append(LanIp()).Append("\",\"jobs\":[");
+            sb.Append("{\"port\":").Append(Port).Append(",\"dir\":\"").Append(Esc(DownloadDir)).Append("\",\"lan\":\"").Append(LanIp()).Append("\",\"jobs\":[");
             lock (gate)
             {
                 bool first = true;

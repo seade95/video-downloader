@@ -92,7 +92,7 @@ function refresh(){
     document.getElementById('files').innerHTML=s.files.map(function(x){
       return '<div class="job"><a href="/files/'+encodeURIComponent(x)+'">'+esc(x)+'</a></div>';
     }).join('')||'<div class="empty">Nothing yet.</div>';
-    if(s.lan)document.getElementById('lan').textContent='On this network: http://'+s.lan+':'+s.port+'/';
+    if(s.lan)document.getElementById('lan').textContent='On this network: http://'+s.lan+':'+s.port+'/'+(s.dir?('   |   Saving to: '+s.dir):'');
   }).catch(function(){});
 }
 setInterval(refresh,1500);refresh();

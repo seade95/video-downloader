@@ -10,6 +10,7 @@ select{width:100%;margin-top:6px;padding:6px;border-radius:8px;border:1px solid 
 button{margin-top:8px;width:100%;background:#2e9e5b;color:#fff;border:0;border-radius:8px;padding:9px;font-weight:700;cursor:pointer}
 button:hover{background:#3dba6c}
 #st{margin-top:6px;color:#5d7a66;font-size:12px;min-height:16px}
+#hint{color:#5d7a66;font-size:11px;margin-top:8px}
 </style>
 </head>
 <body>
@@ -25,8 +26,9 @@ button:hover{background:#3dba6c}
   <option value="360">360p</option>
   <option value="mp3">Audio only (MP3)</option>
 </select>
-<button id="go">Send to Downloader</button>
+<button id="go">Download</button>
 <div id="st"></div>
+<div id="hint">Direct media links (mp4, mp3, m3u8...) download right here in the browser. Other pages are sent to the app - the quality above applies there.</div>
 <script src="popup.js"></script>
 </body>
 </html>

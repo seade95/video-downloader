@@ -82,6 +82,10 @@ function runJob(job) {
   const onLine = (line) => {
     const m = line.match(/\[download\]\s+(\d+(?:\.\d+)?)%/);
     if (m) job.pct = parseFloat(m[1]);
+    const dest = line.match(/^\[download\] Destination: (.+)$/);
+    if (dest) job.message = 'Saving: ' + path.basename(dest[1].trim());
+    const already = line.match(/^(.+?) has already been downloaded/);
+    if (already) job.message = 'Already downloaded: ' + path.basename(already[1].trim());
     const e = line.match(/^ERROR:\s*(.+)$/);
     if (e) job.message = e[1];
   };
@@ -93,7 +97,7 @@ function runJob(job) {
     if (job.finished) return;
     job.finished = true;
     if (err) { job.status = 'error'; job.message = err.message; }
-    else if (code === 0) { job.status = 'done'; job.pct = 100; job.message = ''; }
+    else if (code === 0) { job.status = 'done'; job.pct = 100; if (!job.message) job.message = 'Saved'; }
     else job.status = 'error';
     running = false;
     worker();
@@ -136,6 +140,7 @@ const server = http.createServer((req, res) => {
     } catch (e) { /* ignore */ }
     json(res, {
       port: PORT,
+      dir: DOWNLOAD_DIR,
       lan: lanIp(),
       jobs: jobs.slice(-20).reverse().map(j => ({ id: j.id, url: j.url, status: j.status, pct: j.pct || 0, message: j.message || '' })),
       files
