@@ -1,0 +1,12 @@
+# Build output
+dist/
+*.exe
+*.zip
+
+# Runtime
+tmp/
+node_modules/
+
+# OS
+Thumbs.db
+.DS_Store

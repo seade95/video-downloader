@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body{width:290px;font:13px "Segoe UI",sans-serif;background:#e3f2e5;color:#10241a;margin:0;padding:12px}
+h3{margin:0 0 8px;font-size:15px;color:#14532d}
+textarea{width:100%;box-sizing:border-box;height:56px;border:1px solid #cbe3cf;border-radius:8px;padding:6px;font:12px "Segoe UI";resize:vertical}
+select{width:100%;margin-top:6px;padding:6px;border-radius:8px;border:1px solid #cbe3cf;font:12px "Segoe UI"}
+button{margin-top:8px;width:100%;background:#2e9e5b;color:#fff;border:0;border-radius:8px;padding:9px;font-weight:700;cursor:pointer}
+button:hover{background:#3dba6c}
+#st{margin-top:6px;color:#5d7a66;font-size:12px;min-height:16px}
+</style>
+</head>
+<body>
+<h3>Video Downloader</h3>
+<textarea id="url" placeholder="https://..."></textarea>
+<select id="quality">
+  <option value="best">Best available</option>
+  <option value="2160">4K (2160p)</option>
+  <option value="1440">2K (1440p)</option>
+  <option value="1080">Full HD (1080p)</option>
+  <option value="720">HD (720p)</option>
+  <option value="480">480p</option>
+  <option value="360">360p</option>
+  <option value="mp3">Audio only (MP3)</option>
+</select>
+<button id="go">Send to Downloader</button>
+<div id="st"></div>
+<script src="popup.js"></script>
+</body>
+</html>

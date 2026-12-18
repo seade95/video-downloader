@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Downloader</title>
+<style>
+:root{--bg:#e3f2e5;--card:#fdfbf3;--edge:#cbe3cf;--green:#2e9e5b;--deep:#14532d;--dim:#5d7a66;--text:#10241a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+header{background:linear-gradient(135deg,#2e9e5b,#f5eedc);padding:22px 20px;color:var(--deep)}
+header h1{margin:0;font-size:22px}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:860px;margin:18px auto;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--green);font-weight:700;margin-bottom:6px}
+textarea,select{width:100%;padding:10px;border:1px solid var(--edge);border-radius:10px;background:#fff;color:var(--text);font:14px "Segoe UI",sans-serif}
+textarea{min-height:74px;resize:vertical}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.row > div{flex:1;min-width:140px}
+button{background:var(--green);color:#fff;border:0;border-radius:10px;padding:12px 26px;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px}
+button:hover{background:#3dba6c}
+.job{border-bottom:1px solid var(--edge);padding:8px 0;font-size:14px;word-break:break-all}
+.job:last-child{border:0}
+.bar{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;margin-top:4px}
+.bar i{display:block;height:8px;background:linear-gradient(90deg,#2e9e5b,#00d4c8);width:0}
+.ok{color:var(--green);font-weight:600}
+.err{color:#c0392b;font-weight:600}
+a{color:var(--green)}
+.empty{color:var(--dim);font-size:13px}
+#lan{font-size:12px;color:var(--deep);opacity:.8}
+#msg{font-size:13px;color:var(--dim);margin-left:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Video Downloader</h1>
+  <p>Save videos and music - powered by yt-dlp</p>
+  <p id="lan"></p>
+</header>
+<main>
+  <div class="card">
+    <label for="url">Video URL(s) - one per line</label>
+    <textarea id="url" placeholder="https://..."></textarea>
+    <div class="row">
+      <div>
+        <label>Quality</label>
+        <select id="quality">
+          <option value="best">Best available</option>
+          <option value="2160">4K (2160p)</option>
+          <option value="1440">2K (1440p)</option>
+          <option value="1080">Full HD (1080p)</option>
+          <option value="720">HD (720p)</option>
+          <option value="480">480p</option>
+          <option value="360">360p</option>
+          <option value="mp3">Audio only (MP3)</option>
+        </select>
+      </div>
+      <div>
+        <label>Format</label>
+        <select id="format"><option>MP4</option><option>MKV</option></select>
+      </div>
+    </div>
+    <button id="go">Download</button><span id="msg"></span>
+  </div>
+  <div class="card"><label>Jobs</label><div id="jobs"><div class="empty">No jobs yet.</div></div></div>
+  <div class="card"><label>Downloaded files</label><div id="files"><div class="empty">Nothing yet.</div></div></div>
+</main>
+<script>
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+document.getElementById('go').onclick=function(){
+  var urls=document.getElementById('url').value.split('\n').map(function(u){return u.trim()}).filter(Boolean);
+  if(!urls.length){document.getElementById('msg').textContent='Paste a URL first';return}
+  document.getElementById('msg').textContent='Sending...';
+  urls.forEach(function(u){
+    fetch('/api/download',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url:u,quality:document.getElementById('quality').value,format:document.getElementById('format').value})})
+    .then(function(r){return r.json()})
+    .then(function(j){document.getElementById('msg').textContent=j.error?('Error: '+j.error):'Queued!'})
+    .catch(function(){document.getElementById('msg').textContent='Server unreachable'});
+  });
+};
+function refresh(){
+  fetch('/api/status').then(function(r){return r.json()}).then(function(s){
+    document.getElementById('jobs').innerHTML=s.jobs.map(function(j){
+      var cls=j.status=='done'?'ok':(j.status=='error'?'err':'');
+      var label=j.status=='done'?'Done':(j.status=='error'?'Failed':(j.status=='running'?j.pct.toFixed(1)+'%':'Queued'));
+      return '<div class="job"><div>'+esc(j.url)+' <span class="'+cls+'">'+label+'</span> '+
+        '<span style="color:#5d7a66;font-size:12px">'+esc(j.message||'')+'</span></div>'+
+        '<div class="bar"><i style="width:'+(j.status=='done'?100:j.pct)+'%"></i></div></div>';
+    }).join('')||'<div class="empty">No jobs yet.</div>';
+    document.getElementById('files').innerHTML=s.files.map(function(x){
+      return '<div class="job"><a href="/files/'+encodeURIComponent(x)+'">'+esc(x)+'</a></div>';
+    }).join('')||'<div class="empty">Nothing yet.</div>';
+    if(s.lan)document.getElementById('lan').textContent='On this network: http://'+s.lan+':'+s.port+'/';
+  }).catch(function(){});
+}
+setInterval(refresh,1500);refresh();
+</script>
+</body>
+</html>
